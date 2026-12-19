@@ -19,14 +19,14 @@ iframe{width:404px;height:min(850px,96dvh);border:1px solid #354354;border-radiu
 <p>Выберите сценарий или исследуйте приложение самостоятельно.</p>
 <nav><button data-tab="map">Найти место на карте</button><button data-tab="catalog">Найти фильм по названию</button><button data-tab="saved">Проверить избранное</button><button data-tab="about">Проверить ошибку сервиса</button></nav>
 <button id="back">Назад</button>
-<p id="tip" aria-live="polite">Откройте «Брат 2» и сравните кадр с фотографией музея. Клавиша Esc возвращает на шаг назад.</p>
+<p id="tip" aria-live="polite">Выберите метку на карте, затем нажмите на постер внизу. Клавиша Esc возвращает на шаг назад.</p>
 <details><summary>Лицензии Leaflet и Manrope</summary><span id="licenses"></span></details>
 </aside><iframe title="КиноАтлас" id="device"></iframe></main>
 <script>
 window.pack=/* PACK */;
 const phone=document.querySelector('iframe');
 phone.srcdoc=/* APP */;
-const hints={map:'Выберите метку или нижнюю карточку. В карточке нажмите «На карте», чтобы вернуться к точке.',catalog:'Введите «Брат 2». Нажмите на постер, сравните кадр с местом и сохраните закладку.',saved:'Откройте сохранённую сцену. Если здесь пусто, перейдите в каталог и нажмите на закладку.',about:'Нажмите «Ошибка сервиса», затем «Повторить». После успешного ответа откроется каталог.'};
+const hints={map:'Нажмите на метку, затем на постер в ленте «В кадре». Кнопка «На карте» вернёт вас к выбранной точке.',catalog:'Введите «Брат 2». Нажмите на постер, сравните кадр с местом и сохраните закладку.',saved:'Откройте сохранённую сцену. Если здесь пусто, перейдите в каталог и нажмите на закладку.',about:'Нажмите «Ошибка сервиса», затем «Повторить». После успешного ответа откроется каталог.'};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
  const app=phone.contentWindow,doc=phone.contentDocument;
  if(!app.goBack||!doc.querySelector('#tabs button'))return;

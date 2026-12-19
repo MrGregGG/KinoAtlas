@@ -98,16 +98,31 @@ function render(refocus=false){
   if(refocus)$('list').scrollTop=0;
  }
 }
-let local=[];
-function rail(){
+let local=[],previewGroup=[];
+// Choosing a pin only changes the map and its preview. The card opens details.
+function previewPin(record,nearby){
+ active=record;
+ const point=map.latLngToContainerPoint(record.geo);
+ const area=usable();
+ // Keep the marker and its title clear of the search bar and the bottom sheet.
+ const top=Math.min(area.min.y+88,area.max.y-16);
+ const shift=point.y<top?point.y-top:Math.max(0,point.y-area.max.y+9);
+ const dx=point.x<30?point.x-30:Math.max(0,point.x-innerWidth+30);
+ if(dx||shift)map.panBy([Math.round(dx),Math.round(shift)],{animate:false});
+ rail(nearby);
+ draw();
+}
+function rail(nearby=[]){
  if(page!=='map')return;
  const view=usable();
  local=visible.filter(r=>view.contains(map.latLngToContainerPoint(r.geo)));
- const show=local.length?local:visible;
+ previewGroup=nearby.length>1?nearby:[];
+ const show=local.length?[...new Set([...nearby,...local])]:visible;
  if(!show.includes(active))active=show[0];
  if(!show.length){$('tray').innerHTML=empty();return}
  const items=[active,...show.filter(r=>r!==active)].slice(0,20);
- $('tray').innerHTML=`<div class="sectionHead"><h2>${local.length?'В кадре':'На карте'}<span class="count">${fmt(show.length)}</span></h2><button class="textBtn" data-do="tab" data-val="catalog">Все фильмы · ${fmt(count(visible))} ${ico('next',16)}</button></div><div class="rail">${items.map(card).join('')}</div>`;
+ const nearbyButton=previewGroup.length?`<button class="nearbyBtn" data-do="nearby" aria-label="Все места в группе, ${previewGroup.length}">Рядом ${fmt(previewGroup.length)}</button>`:'';
+ $('tray').innerHTML=`<div class="sectionHead${nearbyButton?' hasGroup':''}"><h2>${local.length?'В кадре':'На карте'}<span class="count">${fmt(local.length||show.length)}</span></h2>${nearbyButton}<button class="textBtn" data-do="tab" data-val="catalog">Все фильмы · ${fmt(count(visible))} ${ico('next',16)}</button></div><div class="rail">${items.map(card).join('')}</div>`;
  const strip=$('tray').querySelector('.rail');
  let delay;
  strip.onscroll=()=>{clearTimeout(delay);delay=setTimeout(()=>{
@@ -212,12 +227,14 @@ function draw(){
  for(const c of clusters){
   const rs=c.items,isActive=rs.includes(active),r=isActive?active:rs[0],n=rs.length;
   const type=rs.every(a=>a.kind==='а')?'ref':rs.every(a=>a.kind==='д')?'story':'';
-  const big=isActive&&z>=10;
+  const big=isActive&&(z>=10||n===1||previewGroup.includes(r));
   const title=big?r.title:n>1?fmt(n)+' мест':r.place;
   let html=big?`<span class="pinLabel">${safe(r.title)}${n>1?' · +'+(n-1):''}</span><span class="pin">${ico('play',22,true)}</span>`:`<span class="${n>1?'group':'dot'} ${type}">${n>1?fmt(n):ico('play',11,true)}</span>`;
   const marker=L.marker(r.geo,{title,alt:title,zIndexOffset:big?2000:0,icon:L.divIcon({html:`<div style="position:relative;left:20px;top:20px">${html}</div>`,className:'spot',iconSize:[40,40]})}).addTo(markers);
   marker.getElement().setAttribute('aria-label',title);
-  marker.on('click',()=>{if(n===1){active=r;rail();draw();detail(r)}else group(isActive?[active,...rs.filter(it=>it!==active)]:rs)});
+  marker.getElement().dataset.scene=r.id;
+  marker.getElement().setAttribute('aria-pressed',String(isActive));
+  marker.on('click',()=>previewPin(r,rs));
   if(z<11&&(z>3||n===1||n>25))label(r.geo,n>25&&z<=3?'Москва':r.city,'',26);
  }
  if(z>=11.5)districts.forEach(([y,x,t])=>label([y,x],t,['Москва-река','Нева'].includes(t)?'water':'district'));
@@ -415,14 +432,14 @@ function demoInfo(){
 function about(){
  modal('about',topbar('О КиноАтласе')+`<div class="pad">
  <h3>${count(timed)} фильма · ${timed.length} сцен</h3>${demoInfo()}
- <p>Нажмите на постер, чтобы увидеть место. Если есть кадр из фильма, переключайтесь между ним и фотографией. Нажмите на изображение, чтобы увеличить его. Листайте карточки вбок, чтобы выбрать другое место. Кнопка с прицелом покажет все найденные места.</p>
+ <p>Выберите метку на карте. Фильм появится первым в ленте «В кадре». Нажмите на постер или название внизу, чтобы открыть описание. Кнопка «Рядом» показывает все места выбранной группы. Если есть кадр из фильма, переключайтесь между ним и фотографией. Нажмите на изображение, чтобы увеличить его. Листайте карточки вбок, чтобы выбрать другое место. Кнопка с прицелом покажет все найденные места.</p>
  <p>В основной подборке у каждой сцены есть время. Значок ≈ означает ориентир по субтитрам. Указанная реплика может прозвучать уже после появления места. Время зависит от монтажа, частоты кадров и заставок.</p>
  <p>Реальные съёмки и действие по сценарию разделены. Если адрес неизвестен, отмечен район или центр города. Координаты служат ориентиром.</p>
  <h3>Архив</h3><p>С дополнительным слоем доступны ${fmt(all.length)} записей. Архив составлен по открытым карточкам проекта «Кинокарта». Названия сопоставлены автоматически, ближайшие населённые пункты определены по координатам. Возможны ошибки, дубли и телепроекты. ${demo?'В деморежиме доступны только локальные иллюстрации.':'Фото архивных мест загружаются с сайта «Кинокарты».'}</p>
  <button class="textBtn" data-do="extra">${f.extra?'Выключить':'Включить'} архив ${ico('next',15)}</button>
  <h3>Данные и лицензии</h3><p class="small">Избранное и личные таймкоды остаются на устройстве. В обычном режиме ссылки открываются в браузере. Для работы основной карты не нужны ключи, геолокация или регистрация.</p>
  ${href('https://spec.kino-teatr.ru/kinokarta/','Кинокарта · Кино-Театр.Ру')+href(meta.sources.book,'World Film Locations: Moscow')+href('https://extstreet.com/','Ext.Street')+href('https://www.oscars.org/oscars/ceremonies','Американская киноакадемия')+href('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors · ODbL')+href('https://openfreemap.org/','OpenFreeMap · OpenMapTiles')+href('https://www.naturalearthdata.com/','Natural Earth · Public domain')+href('https://www.geonames.org/','GeoNames · CC BY 4.0')+href('https://leafletjs.com/','Leaflet · BSD 2-Clause')}
- <p class="small">Источники постеров, кадров и фотографий указаны в карточках. Для части сцен доступен общий вид города или района. Кадры иллюстрируют место и могут отличаться от момента по таймкоду. Полные сведения, лицензии Manrope и Leaflet есть в проекте. Версия 1.2.</p></div>`);
+ <p class="small">Источники постеров, кадров и фотографий указаны в карточках. Для части сцен доступен общий вид города или района. Кадры иллюстрируют место и могут отличаться от момента по таймкоду. Полные сведения, лицензии Manrope и Leaflet есть в проекте. Версия 1.3.</p></div>`);
 }
 
 function goBack(){
@@ -492,6 +509,9 @@ function action(b){
  case 'plus':map.zoomIn(.75);break;
  case 'minus':map.zoomOut(.75);break;
  case 'target':if(visible.length)fit(visible);else home();break;
+ case 'nearby':
+  if(previewGroup.length)group(previewGroup.includes(active)?[active,...previewGroup.filter(r=>r!==active)]:previewGroup);
+  break;
  case 'closer':close();active=groupRows[0];fit(groupRows);if(map.getZoom()>=13)map.setView(active.geo,Math.min(18,map.getZoom()+2));break;
  case 'groupMore':b.remove();$('sheet').querySelector('.grid').insertAdjacentHTML('beforeend',groupRows.slice(36).map(card).join(''));break;
  case 'edit':edit();break;

@@ -100,3 +100,19 @@ dl{display:grid;grid-template-columns:30% auto;gap:11px 12px;margin:12px 0 20px;
 .simulate{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
 .simulate button{padding:10px 13px;border:1px solid #c5f86155;border-radius:12px;color:var(--accent);font-size:13px}
 #servicePanel small{color:var(--accent);font-weight:750}
+
+.nearbyBtn{border:1px solid #c5f86155;border-radius:16px;min-height:30px;padding:2px 10px;color:var(--accent);font-size:12px}
+#tray .hasGroup{gap:4px;white-space:nowrap}
+@media(max-width:390px){
+ #tray .hasGroup{margin-left:10px;margin-right:10px}
+ #tray .hasGroup h2{font-size:15px}
+ #tray .hasGroup .count{font-size:11px;margin-left:4px}
+ #tray .hasGroup .textBtn,#tray .hasGroup .nearbyBtn{font-size:11px;gap:1px}
+ #tray .hasGroup .nearbyBtn{padding:1px 5px}
+}
+@media(max-width:350px){#tray .hasGroup .textBtn svg{display:none}#tray .hasGroup h2{font-size:13px}}
+@media(max-height:559px){
+ #tray .sectionHead.hasGroup{display:block;position:absolute;bottom:100%;margin:0 8px 5px}
+ #tray .hasGroup h2,#tray .hasGroup .textBtn{display:none}
+ #tray .nearbyBtn{background:var(--bg)}
+}

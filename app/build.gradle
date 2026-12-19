@@ -6,12 +6,12 @@ android {
     namespace 'ru.kinoatlas.app'
     compileSdk 35
     defaultConfig {
-        applicationId = standalone ? 'ru.kinoatlas.app.preview12' : 'ru.kinoatlas.app'
-        manifestPlaceholders = [atlasTitle: standalone ? 'КиноАтлас 1.2' : 'КиноАтлас']
+        applicationId = standalone ? 'ru.kinoatlas.app.preview13' : 'ru.kinoatlas.app'
+        manifestPlaceholders = [atlasTitle: standalone ? 'КиноАтлас 1.3' : 'КиноАтлас']
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
