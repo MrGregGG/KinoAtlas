@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+// The downloadable APK can coexist with installs signed by another computer.
+def standalone = providers.gradleProperty('separateInstall').orNull == 'true'
+android {
+    namespace 'ru.kinoatlas.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId = standalone ? 'ru.kinoatlas.app.preview12' : 'ru.kinoatlas.app'
+        manifestPlaceholders = [atlasTitle: standalone ? 'КиноАтлас 1.2' : 'КиноАтлас']
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '1.2'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

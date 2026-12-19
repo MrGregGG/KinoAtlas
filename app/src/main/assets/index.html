@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'">
+<title>КиноАтлас</title><link href="leaflet.css" rel="stylesheet"><link href="atlas.css" rel="stylesheet">
+<script defer src="leaflet.js"></script><script defer src="services.js"></script><script defer src="app.js"></script>
+</head><body>
+<main id="stage">
+ <div id="map" aria-label="Карта кинолокаций России"></div>
+ <div id="controls"></div>
+ <div id="attr"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://openfreemap.org/">OpenFreeMap</a> · Natural Earth</div>
+ <header id="head">
+  <div class="brand"><svg width="29" height="33" viewBox="0 0 32 36"><path fill="#C5F861" d="M16 35Q2 22 2 15a14 14 0 0 1 28 0q0 7-14 20"/><path fill="#10171C" d="M12 8v14l11-7z"/></svg>КиноАтлас<span id="scope"></span></div>
+  <div class="bar"><label id="searchBox"><span id="glass"></span><input id="query" type="search" autocomplete="off" placeholder="Фильм, город, место" aria-label="Поиск"><button id="clear" data-do="clear" aria-label="Очистить" hidden></button></label><button id="filters" aria-label="Фильтры" data-do="filter"></button></div>
+  <div class="chips" id="quick"></div>
+ </header>
+ <section id="tray"></section>
+ <section id="list" hidden></section>
+</main>
+<nav id="tabs"></nav>
+<div id="shade" hidden><section role="dialog" aria-modal="true" id="sheet" tabindex="-1"></section></div>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Просмотр изображения" hidden></div>
+<div role="status" id="toast" hidden></div>
+<div id="servicePanel" role="dialog" aria-modal="true" aria-live="polite" hidden></div></body></html>
