@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="UTF-8"><title>КиноАтлас — кликабельный прототип</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; frame-src 'self' about:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1017;color:#f4f8fc;font:16px/1.5 Arial,sans-serif}
+main{height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(35px,8vw,130px)}
+aside{max-width:350px;max-height:97dvh;overflow:auto;padding:18px}
+small{color:#c5f861;font-weight:bold;font-size:15px}h1{font-size:52px;line-height:1.04;letter-spacing:-2px;margin:12px 0}
+p{color:#afbdca}button{font:inherit;text-align:left;background:none;color:inherit;cursor:pointer;border:none}
+nav button{border-bottom:1px solid #293540;display:flex;justify-content:space-between;width:100%;padding:14px 0;font-weight:bold}
+nav button:after{content:'›';font-size:24px;line-height:1;color:#c5f861}button:hover,button:focus{color:#c5f861}
+#back{border-radius:24px;background:#c5f861;color:#152009;padding:9px 22px;margin:22px 0 0;font-weight:bold}
+iframe{width:404px;height:min(850px,96dvh);border:1px solid #354354;border-radius:26px;background:#0e141b;box-shadow:0 20px 70px #0005}
+#tip{font-size:15px;min-height:70px}details{margin-top:15px;color:#b9c9d8;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+@media(max-width:820px),(max-height:480px){aside{display:none}iframe{width:100%;height:100dvh;border:0;border-radius:0}}
+</style></head>
+<body><main><aside><small>Кликабельный прототип</small><h1>КиноАтлас</h1>
+<p>Выберите сценарий или исследуйте приложение самостоятельно.</p>
+<nav><button data-tab="map">Найти место на карте</button><button data-tab="catalog">Найти фильм по названию</button><button data-tab="saved">Проверить избранное</button><button data-tab="about">Проверить ошибку сервиса</button></nav>
+<button id="back">Назад</button>
+<p id="tip" aria-live="polite">Откройте «Брат 2» и сравните кадр с фотографией музея. Клавиша Esc возвращает на шаг назад.</p>
+<details><summary>Лицензии Leaflet и Manrope</summary><span id="licenses"></span></details>
+</aside><iframe title="КиноАтлас" id="device"></iframe></main>
+<script>
+window.pack=/* PACK */;
+const phone=document.querySelector('iframe');
+phone.srcdoc=/* APP */;
+const hints={map:'Выберите метку или нижнюю карточку. В карточке нажмите «На карте», чтобы вернуться к точке.',catalog:'Введите «Брат 2». Нажмите на постер, сравните кадр с местом и сохраните закладку.',saved:'Откройте сохранённую сцену. Если здесь пусто, перейдите в каталог и нажмите на закладку.',about:'Нажмите «Ошибка сервиса», затем «Повторить». После успешного ответа откроется каталог.'};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ const app=phone.contentWindow,doc=phone.contentDocument;
+ if(!app.goBack||!doc.querySelector('#tabs button'))return;
+ for(let i=0;i<5 && (!doc.querySelector('#viewer').hidden||!doc.querySelector('#shade').hidden||!doc.querySelector('#servicePanel').hidden);i++)app.goBack();
+ app.reset();doc.querySelector('#tabs [data-val="'+b.dataset.tab+'"]').click();
+ document.querySelector('#tip').textContent=hints[b.dataset.tab];phone.focus()
+});
+const back=()=>phone.contentWindow.goBack?.();
+document.querySelector('#back').onclick=back;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+document.querySelector('#licenses').textContent=/* LICENSES */;
+</script></body></html>
